@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Debt Freedom Manager</title>
+<meta name="claude:search" content="A simple, calm debt payoff manager for iPhone. Add credit cards, log payments, choose avalanche or snowball, and see progress, interest saved and a debt-free date. Includes reminder alerts before due dates. Candle yellow and white design.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{--bg:#FFF9E8;--y:#F6D365;--g:#E9B949;--tx:#303030;--ok:#58A66A;--al:#E57373;--bd:#F0E6CE;--mut:#7a7058;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg) radial-gradient(circle at 50% -10%,#FFF0B8,transparent 55%) no-repeat;color:var(--tx);font:400 16px/1.45 Nunito,system-ui,sans-serif;min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:20px 18px 120px}
+h1,h2,.num{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0}
+h1{font-size:26px}h2{font-size:20px;margin:22px 0 10px}
+.mut{color:var(--mut);font-size:14px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 8px 26px rgba(233,185,73,.15)}
+.hero .big{font-size:50px;line-height:1.05}
+.bar{height:16px;border-radius:99px;background:#FBF1D2;border:1px solid var(--bd);overflow:hidden;margin:14px 0 8px}
+.fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--y),var(--g));box-shadow:0 0 12px rgba(246,211,101,.9);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:#fff;border:1px solid var(--bd);border-radius:20px;padding:14px;box-shadow:0 6px 18px rgba(233,185,73,.12)}
+.tile span{display:block;font-size:13px;color:var(--mut)}.tile b{font:600 22px Fraunces,Georgia,serif}
+.seg{display:flex;background:#FFF1BF;border-radius:16px;padding:4px;gap:4px;margin:12px 0}
+.seg button{flex:1;margin:0;box-shadow:none;background:transparent;padding:10px;font-size:15px;border-radius:12px;width:auto}
+.seg button.on{background:#fff;box-shadow:0 2px 8px rgba(233,185,73,.4)}
+button{font:800 17px Nunito,sans-serif;border:0;border-radius:18px;padding:16px;cursor:pointer;color:var(--tx);background:linear-gradient(135deg,var(--y),var(--g));box-shadow:0 8px 20px rgba(233,185,73,.45);width:100%;transition:transform .15s}
+button:active{transform:scale(.97)}
+button.soft{background:#fff;border:1px solid var(--bd);box-shadow:none}
+button.del{background:#fff;color:#b24f4f;border:1px solid #F5CFCF;box-shadow:none}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 5px}
+input,select{width:100%;font:700 18px Nunito,sans-serif;padding:14px;border:1px solid var(--bd);border-radius:14px;background:#FFFDF6;color:var(--tx)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 10px;border-radius:99px;background:#FFF1BF}
+.tag.ok{background:#E3F3E7;color:#3d7a4d}
+.item{cursor:pointer}.item b{font-size:18px}
+.al{border-left:6px solid var(--y)}.al.red{border-left-color:var(--al);background:#FFF5F3}
+.tg{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--bd);font-weight:700}
+.tg input{width:26px;height:26px;accent-color:var(--g)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:1px solid var(--bd);z-index:5}
+nav button{margin:0;box-shadow:none;background:transparent;padding:10px 2px;font-size:13px;color:var(--mut);position:relative}
+nav button.on{background:#FFF1BF;color:var(--tx)}
+nav i{position:absolute;top:2px;right:14px;background:var(--al);color:#fff;font:800 11px Nunito;border-radius:99px;padding:0 6px;font-style:normal}
+.ov{position:fixed;inset:0;background:rgba(48,48,48,.35);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fd .25s}
+.sheet{background:#fff;border-radius:28px 28px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));width:100%;max-width:560px;max-height:92vh;overflow:auto;animation:up .35s cubic-bezier(.2,.9,.3,1)}
+.ov.c{align-items:center;padding:24px}.ov.c .sheet{border-radius:28px;text-align:center;width:auto;max-width:360px;position:relative;overflow:hidden}
+.toast{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--y);border-radius:99px;padding:12px 20px;font-weight:800;box-shadow:0 10px 30px rgba(233,185,73,.5);z-index:30;animation:fd .3s;white-space:nowrap}
+.cf{position:absolute;top:-10px;width:9px;height:14px;border-radius:3px;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(480px) rotate(500deg);opacity:0}}@keyframes fd{from{opacity:0}}@keyframes up{from{transform:translateY(60px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main><nav id="nav"></nav><div id="ov"></div>
+<script>
+const K='dfm-v1',DAY=864e5,$=n=>'$'+(Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:0}),$2=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const P=s=>new Date(s+'T12:00:00'),today=()=>ymd(new Date());
+const days=s=>Math.round((P(s)-P(today()))/DAY);
+const fmtD=s=>P(s).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+function addM(s){const d=P(s),k=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);d.setDate(Math.min(k,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return ymd(d)}
+const def=()=>({cards:[],hist:[],set:{strat:'avalanche',extra:0,view:'month',n10:true,n3:true,n0:true,over:true,mot:true,custom:''}});
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=Object.assign(def(),S||{});S.set=Object.assign(def().set,S.set);
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let tab='home',tapDel=false;
+const open=()=>S.cards.filter(c=>c.bal>0.004);
+const tot=()=>{const s=S.cards.reduce((a,c)=>a+c.start,0),b=S.cards.reduce((a,c)=>a+c.bal,0);return{s,b,pct:s?(s-b)/s*100:0}};
+const MOT=["Small payments. Big progress.","Every payment brings you closer to freedom.","Your future self will thank you.","Debt is getting smaller. Your freedom is getting bigger."];
+function sim(plan){const b=S.cards.filter(c=>c.bal>0).map(c=>({bal:c.bal,r:c.apr/1200,m:c.min,a:c.apr}));if(!b.length)return{n:0,int:0};
+const tm=b.reduce((a,x)=>a+x.m,0)+(+S.set.extra||0);let int=0;
+for(let n=1;n<=600;n++){let pool=plan?tm:0;b.forEach(x=>{if(x.bal>0){const i=x.bal*x.r;x.bal+=i;int+=i}});
+b.forEach(x=>{if(x.bal>0){const p=Math.min(x.bal,x.m);x.bal-=p;pool-=p}});
+if(plan){b.filter(x=>x.bal>0.004).sort((p,q)=>S.set.strat=='avalanche'?q.a-p.a:p.bal-q.bal).forEach(x=>{const p=Math.min(x.bal,Math.max(pool,0));x.bal-=p;pool-=p})}
+if(b.every(x=>x.bal<=0.004))return{n,int}}return null}
+function focus(){const o=open();return o.sort((p,q)=>S.set.strat=='avalanche'?q.apr-p.apr:p.bal-q.bal)[0]}
+function offsets(){const s=S.set,o=[];if(s.n10)o.push(10);if(s.n3)o.push(3);if(s.n0)o.push(0);(s.custom||'').split(/[ ,]+/).forEach(x=>{const n=parseInt(x);if(n>=0&&n<=60)o.push(n)});return[...new Set(o)].sort((a,b)=>b-a)}
+function alerts(){const out=[],o=offsets();open().forEach(c=>{const d=days(c.due);
+if(d<0&&S.set.over)out.push({red:1,t:`${c.name} is ${-d} day${d==-1?'':'s'} overdue`,s:`Pay ${$2(c.min)} as soon as you can.`});
+else if(d>=0&&o.includes(d))out.push({t:d==0?`${c.name} is due today`:`${c.name} due in ${d} day${d==1?'':'s'}`,s:`Minimum ${$2(c.min)}`})});
+if(S.set.mot&&open().length){const f=focus();out.push({t:'Extra payment time 💛',s:`Even $20 more on ${f.name} saves interest.`})}return out}
+function paid(view){const lim=view=='week'?new Date(Date.now()-6*DAY):null,m=today().slice(0,7);
+return S.hist.filter(h=>view=='week'?P(h.date)>=P(ymd(lim)):h.date.slice(0,7)==m).reduce((a,h)=>a+h.amt,0)}
+const fill=()=>requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%'),60));
+function home(){const t=tot(),v=S.set.view,al=alerts().length,o=open().sort((a,b)=>a.due.localeCompare(b.due)),n=o[0];
+if(!S.cards.length)return`<h1>Welcome 🌤️</h1><p class="mut">Add your first card to start your path to freedom.</p><button data-a="addcard" style="margin-top:20px;font-size:20px;padding:22px">Add Card</button>`;
+const sm=sim(true),sb=sim(false),saved=sm&&sb?Math.max(0,sb.int-sm.int):0;
+return`<div class="row"><h1>Your freedom</h1></div><p class="mut" style="margin:2px 0">${MOT[Math.floor(Date.now()/DAY)%MOT.length]}</p>
+<div class="seg"><button data-a="view" data-id="month" class="${v=='month'?'on':''}">Monthly</button><button data-a="view" data-id="week" class="${v=='week'?'on':''}">Weekly</button></div>
+${al?`<div class="card al" data-a="tab" data-id="alerts" style="padding:12px 16px;cursor:pointer"><b>${al} reminder${al>1?'s':''} today</b> <span class="mut">· tap to view</span></div>`:''}
+<div class="card hero"><span class="mut">Remaining Debt</span><div class="num big">${$(t.b)}</div>
+<div class="bar"><div class="fill" data-w="${t.pct}"></div></div>
+<div class="row"><b>${Math.floor(t.pct)}% debt-free</b><span class="mut">Interest saved ${$(saved)}</span></div></div>
+<div class="g2" style="margin-bottom:12px"><div class="tile"><span>Total Debt</span><b>${$(t.s)}</b></div><div class="tile"><span>Paid This ${v=='week'?'Week':'Month'}</span><b style="color:var(--ok)">${$(paid(v))}</b></div></div>
+<div class="card"><span class="mut">Next Payment</span>${n?`<div class="row"><b style="font-size:20px">${n.name}</b><b class="num" style="font-size:22px">${$2(n.min)}</b></div><div class="mut">${days(n.due)<0?`Overdue since ${fmtD(n.due)}`:days(n.due)==0?'Due today':`${fmtD(n.due)} · in ${days(n.due)} days`}</div>`:'<b>All paid off 🎉</b>'}</div>
+<button data-a="addpay" style="font-size:20px;padding:22px">Add Payment</button>`}
+function cards(){const f=focus();return`<h1>My cards</h1><div style="margin:14px 0">${S.cards.length?S.cards.map(c=>`<div class="card item" data-a="editcard" data-id="${c.id}"><div class="row"><b>${c.name}</b>${c.bal<=0?'<span class="tag ok">Paid off 🎉</span>':f&&f.id==c.id?'<span class="tag">Focus</span>':''}</div><div class="num" style="font-size:28px">${$2(c.bal)}</div><div class="mut">${c.apr}% · Min ${$2(c.min)} · Due ${fmtD(c.due)}</div></div>`).join(''):'<p class="mut">No cards yet.</p>'}</div>
+<button data-a="addcard">Add Card</button>
+${S.hist.length?`<h2>Payments</h2>${S.hist.slice().reverse().slice(0,20).map(h=>{const c=S.cards.find(x=>x.id==h.card);return`<div class="card row" style="padding:12px 16px"><div><b>${$2(h.amt)}</b><div class="mut">${c?c.name:'Card'} · ${fmtD(h.date)}</div></div><button class="soft" data-a="undo" data-id="${h.id}" style="width:auto;padding:8px 14px;font-size:14px">Undo</button></div>`}).join('')}`:''}`}
+function alertsTab(){const a=alerts(),o=offsets();return`<h1>Reminders</h1><div style="margin:14px 0">${a.length?a.map(x=>`<div class="card al ${x.red?'red':''}"><b>${x.t}</b><div class="mut">${x.s}</div></div>`).join(''):'<div class="card"><b>All clear ✨</b><div class="mut">Nothing needs you today.</div></div>'}</div>
+<h2>Schedule</h2>${open().map(c=>{const ds=o.map(k=>{const d=ymd(new Date(P(c.due).getTime()-k*DAY));return days(d)>=0?fmtD(d):null}).filter(Boolean).reverse();return`<div class="card" style="padding:14px 16px"><b>${c.name}</b><div class="mut">${ds.length?ds.join(' · '):'No upcoming reminders'}</div></div>`}).join('')||'<p class="mut">Add a card to see reminders.</p>'}
+<p class="mut">Reminders appear here whenever you open the app.</p>`}
+function plan(){const s=S.set,sm=sim(true),sb=sim(false),fd=sm?(()=>{const d=new Date();d.setMonth(d.getMonth()+sm.n);return d.toLocaleDateString('en-US',{month:'long',year:'numeric'})})():'—',budget=open().reduce((a,c)=>a+c.min,0)+(+s.extra||0);
+const tg=(k,l)=>`<label class="tg">${l}<input type="checkbox" data-set="${k}" ${s[k]?'checked':''}></label>`;
+return`<h1>My plan</h1><div class="seg"><button data-a="strat" data-id="avalanche" class="${s.strat=='avalanche'?'on':''}">Avalanche</button><button data-a="strat" data-id="snowball" class="${s.strat=='snowball'?'on':''}">Snowball</button></div>
+<p class="mut">${s.strat=='avalanche'?'Highest interest first. Saves the most.':'Smallest balance first. Quick wins.'}</p>
+<div class="card"><label for="ex" style="margin-top:0">Extra each month</label><input id="ex" type="number" inputmode="decimal" min="0" value="${s.extra||''}" placeholder="$0" data-set="extra">
+<div class="g2" style="margin-top:14px"><div class="tile"><span>Debt-free</span><b>${fd}</b></div><div class="tile"><span>${s.view=='week'?'Per week':'Per month'}</span><b>${$(s.view=='week'?budget*12/52:budget)}</b></div></div>
+<p class="mut" style="margin-bottom:0">Interest saved vs minimums: <b>${sm&&sb?$(Math.max(0,sb.int-sm.int)):'—'}</b></p></div>
+<h2>Reminders</h2><div class="card" style="padding:4px 18px">${tg('n10','10 days before')}${tg('n3','3 days before')}${tg('n0','On due date')}${tg('over','Overdue alerts')}${tg('mot','Extra payment nudges')}
+<label for="cu">Custom days before</label><input id="cu" data-set="custom" value="${s.custom||''}" placeholder="e.g. 7, 5, 1" inputmode="numeric" style="margin-bottom:14px"></div>
+<button class="del" data-a="reset" style="margin-top:8px">${tapDel?'Tap again to erase all data':'Erase all data'}</button>`}
+function render(){app.innerHTML=tab=='home'?home():tab=='cards'?cards():tab=='alerts'?alertsTab():plan();const n=alerts().filter(a=>a.red||a.t.indexOf('Extra')<0).length;
+nav.innerHTML=[['home','🏡','Home'],['cards','💳','Cards'],['alerts','🔔','Alerts'],['plan','🎯','Plan']].map(x=>`<button data-a="tab" data-id="${x[0]}" class="${tab==x[0]?'on':''}">${x[1]}<br>${x[2]}${x[0]=='alerts'&&n?`<i>${n}</i>`:''}</button>`).join('');fill()}
+const close=()=>ov.innerHTML='';
+function sheet(h){ov.innerHTML=`<div class="ov" id="bg"><div class="sheet">${h}</div></div>`}
+function cardForm(id){const c=S.cards.find(x=>x.id==id)||{name:'',bal:'',apr:'',min:'',due:today()};tapDel=false;
+sheet(`<h2 style="margin-top:0">${id?'Edit card':'Add card'}</h2><label>Name</label><input id="f1" value="${c.name}" placeholder="Visa">
+<label>Balance ($)</label><input id="f2" type="number" inputmode="decimal" value="${c.bal}">
+<label>Interest rate (%)</label><input id="f3" type="number" inputmode="decimal" value="${c.apr}">
+<label>Minimum payment ($)</label><input id="f4" type="number" inputmode="decimal" value="${c.min}">
+<label>Next due date</label><input id="f5" type="date" value="${c.due}">
+<button data-a="savecard" data-id="${id||''}" style="margin-top:18px">Save</button>${id?'<button class="del" data-a="delcard" data-id="'+id+'" style="margin-top:10px">Delete card</button>':''}<button class="soft" data-a="close" style="margin-top:10px">Cancel</button>`)}
+function payForm(){const o=open();if(!o.length){toast('Add a card first');return}
+sheet(`<h2 style="margin-top:0">Add payment</h2><label>Card</label><select id="p1">${o.map(c=>`<option value="${c.id}">${c.name} · ${$2(c.bal)}</option>`).join('')}</select>
+<label>Amount ($)</label><input id="p2" type="number" inputmode="decimal" value="${o[0].min}"><label>Date</label><input id="p3" type="date" value="${today()}">
+<button data-a="savepay" style="margin-top:18px;font-size:20px;padding:20px">Save payment</button><button class="soft" data-a="close" style="margin-top:10px">Cancel</button>`);
+p1.onchange=()=>{p2.value=S.cards.find(c=>c.id==p1.value).min}}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+function party(t,b,i){const cs=['#F6D365','#E9B949','#58A66A','#FFF1BF'];ov.innerHTML=`<div class="ov c" data-a="close"><div class="sheet"><div style="font-size:56px">${i}</div><h2 style="margin:6px 0">${t}</h2><p class="mut">${b}</p><button data-a="close">Keep going</button>${Array.from({length:22},()=>`<span class="cf" style="left:${Math.random()*100}%;background:${cs[Math.random()*4|0]};animation-delay:${Math.random()*.6}s"></span>`).join('')}</div></div>`}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]'),a=el&&el.dataset.a,id=el&&el.dataset.id;
+if(e.target.id=='bg'){close();return}if(!a)return;
+if(a=='tab'){tab=id;tapDel=false;render();scrollTo(0,0)}
+else if(a=='view'){S.set.view=id;save();render()}
+else if(a=='strat'){S.set.strat=id;save();render()}
+else if(a=='close'){close()}
+else if(a=='addcard')cardForm();else if(a=='editcard')cardForm(id);else if(a=='addpay')payForm();
+else if(a=='savecard'){const n=f1.value.trim(),b=parseFloat(f2.value),r=parseFloat(f3.value)||0,m=parseFloat(f4.value)||0;
+if(!n||!(b>=0)){toast('Add a name and balance');return}
+if(id){const c=S.cards.find(x=>x.id==id);Object.assign(c,{name:n,bal:b,apr:r,min:m,due:f5.value||c.due});if(b>c.start)c.start=b}
+else S.cards.push({id:uid(),name:n,bal:b,start:b,apr:r,min:m,due:f5.value||today()});
+save();close();render();toast('Saved ✨')}
+else if(a=='delcard'){if(el.dataset.s!='1'){el.dataset.s='1';el.textContent='Tap again to delete';return}
+S.cards=S.cards.filter(c=>c.id!=id);S.hist=S.hist.filter(h=>h.card!=id);save();close();render();toast('Card deleted')}
+else if(a=='savepay'){const c=S.cards.find(x=>x.id==p1.value),v=parseFloat(p2.value);if(!(v>0)){toast('Enter an amount');return}
+const amt=Math.min(v,c.bal),before=tot().pct,had=c.bal,adv=days(c.due)<=15,prev=c.due;
+c.bal=Math.max(0,c.bal-amt);if(adv)c.due=addM(c.due);S.hist.push({id:uid(),card:c.id,amt,date:p3.value||today(),adv,prev});save();
+const after=tot().pct,hit=[25,50,75,100].find(x=>before<x&&after>=x);close();render();
+if(after>=100)party('Debt-free! 🎉','You did it. Freedom looks wonderful on you.','🕊️');
+else if(hit)party(`${hit}% debt-free!`,'Great job! Another big step toward freedom.','🌟');
+else if(c.bal<=0)party('Card paid off!','One down. You’re unstoppable.','🏅');
+else toast('Great job! Another step toward freedom 💛')}
+else if(a=='undo'){const h=S.hist.find(x=>x.id==id),c=S.cards.find(x=>x.id==h.card);if(c){c.bal+=h.amt;if(c.bal>c.start)c.start=c.bal;if(h.adv)c.due=h.prev}S.hist=S.hist.filter(x=>x.id!=id);save();render();toast('Payment removed')}
+else if(a=='reset'){if(!tapDel){tapDel=true;render();return}S=def();tapDel=false;save();render()}});
+document.addEventListener('change',e=>{const k=e.target.dataset.set;if(!k)return;S.set[k]=e.target.type=='checkbox'?e.target.checked:(k=='extra'?Math.max(0,parseFloat(e.target.value)||0):e.target.value);save();render()});
+render();
+</script>
+</body>
+</html>
